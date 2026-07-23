@@ -1,0 +1,398 @@
+<title>학문당 시스템학원 · 주차 안내</title>
+<style>
+  :root{
+    --ink:#1c2333;
+    --paper:#eef1ef;
+    --surface:#ffffff;
+    --surface-2:#e7eae7;
+    --accent:#c67d1f;
+    --accent-ink:#8a5514;
+    --accent-soft:#f5e3c6;
+    --route:#2f6f5e;
+    --route-soft:#dcece6;
+    --alert:#b23a24;
+    --alert-soft:#f6ddd5;
+    --muted:#5c6470;
+    --border:rgba(28,35,51,0.12);
+    --shadow:0 1px 2px rgba(28,35,51,0.06), 0 8px 24px -12px rgba(28,35,51,0.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#eef1ef;
+      --paper:#12151b;
+      --surface:#1a1e26;
+      --surface-2:#20252e;
+      --accent:#e2a94e;
+      --accent-ink:#f4d9a4;
+      --accent-soft:#3a2f1a;
+      --route:#6cb69e;
+      --route-soft:#1c2e29;
+      --alert:#e2806a;
+      --alert-soft:#3a2320;
+      --muted:#9aa2ae;
+      --border:rgba(238,241,239,0.14);
+      --shadow:0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#eef1ef;
+    --paper:#12151b;
+    --surface:#1a1e26;
+    --surface-2:#20252e;
+    --accent:#e2a94e;
+    --accent-ink:#f4d9a4;
+    --accent-soft:#3a2f1a;
+    --route:#6cb69e;
+    --route-soft:#1c2e29;
+    --alert:#e2806a;
+    --alert-soft:#3a2320;
+    --muted:#9aa2ae;
+    --border:rgba(238,241,239,0.14);
+    --shadow:0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+  }
+  :root[data-theme="light"]{
+    --ink:#1c2333;
+    --paper:#eef1ef;
+    --surface:#ffffff;
+    --surface-2:#e7eae7;
+    --accent:#c67d1f;
+    --accent-ink:#8a5514;
+    --accent-soft:#f5e3c6;
+    --route:#2f6f5e;
+    --route-soft:#dcece6;
+    --alert:#b23a24;
+    --alert-soft:#f6ddd5;
+    --muted:#5c6470;
+    --border:rgba(28,35,51,0.12);
+    --shadow:0 1px 2px rgba(28,35,51,0.06), 0 8px 24px -12px rgba(28,35,51,0.18);
+  }
+
+  *{ box-sizing:border-box; }
+  body{ margin:0; }
+
+  .board{
+    font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100%;
+    padding: 28px 16px 56px;
+    display:flex;
+    justify-content:center;
+  }
+  .sheet{
+    width:100%;
+    max-width: 640px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+
+  /* header */
+  .head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .head-id{ display:flex; flex-direction:column; gap:4px; }
+  .eyebrow{
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color: var(--muted);
+  }
+  h1{
+    margin:0;
+    font-size: 22px;
+    font-weight:800;
+    letter-spacing:-0.01em;
+    text-wrap: balance;
+  }
+  .date-chip{
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size:13px;
+    font-weight:600;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border-radius:8px;
+    padding:6px 10px;
+    white-space:nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* alert strip */
+  .alert{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    background: var(--alert-soft);
+    border-left: 3px solid var(--alert);
+    border-radius: 10px;
+    padding:14px 16px;
+  }
+  .alert svg{ flex:none; margin-top:2px; color:var(--alert); }
+  .alert p{ margin:0; font-size:14.5px; line-height:1.6; }
+  .alert strong{ color:var(--alert); }
+
+  /* generic card */
+  .card{
+    background: var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    box-shadow: var(--shadow);
+    padding:16px;
+  }
+
+  /* section label */
+  .section-label{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.06em;
+    color:var(--muted);
+    margin: 6px 2px -2px;
+  }
+  .section-label .rule{
+    flex:1;
+    height:1px;
+    background:var(--border);
+  }
+
+  /* location card */
+  .loc{ display:flex; flex-direction:column; gap:10px; }
+  .loc-top{ display:flex; gap:12px; align-items:flex-start; }
+  .pin{
+    flex:none;
+    width:38px; height:38px;
+    border-radius:10px;
+    background: var(--route-soft);
+    color: var(--route);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .loc-name{ font-size:16px; font-weight:700; margin:0 0 2px; }
+  .loc-addr{ font-size:13.5px; color:var(--muted); margin:0; line-height:1.5; }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    align-self:flex-start;
+    font-size:13px;
+    font-weight:600;
+    text-decoration:none;
+    color: var(--surface);
+    background: var(--ink);
+    padding:8px 14px;
+    border-radius:8px;
+    transition: opacity .15s ease;
+  }
+  .btn:hover{ opacity:.85; }
+  .btn:focus-visible{ outline:2px solid var(--route); outline-offset:2px; }
+  .btn.ghost{
+    color: var(--ink);
+    background: transparent;
+    border:1px solid var(--border);
+  }
+
+  /* parking grid */
+  .grid{ display:flex; flex-direction:column; gap:10px; }
+  .lot{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding:14px 16px;
+    position:relative;
+  }
+  .lot.recommended{ border-color: var(--route); box-shadow: var(--shadow), 0 0 0 1px var(--route) inset; }
+  .lot-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  .lot-name-row{ display:flex; align-items:center; gap:8px; }
+  .lot-num{
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size:12px; font-weight:700;
+    color: var(--surface);
+    background: var(--muted);
+    width:20px; height:20px;
+    border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
+    flex:none;
+  }
+  .lot.recommended .lot-num{ background: var(--route); }
+  .lot-name{ font-size:15px; font-weight:700; margin:0; }
+  .walk{
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink);
+    background: var(--surface-2);
+    border-radius:7px;
+    padding:4px 8px;
+    white-space:nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .lot-desc{ font-size:13px; color:var(--muted); margin:0; }
+  .badge{
+    display:inline-flex;
+    width:fit-content;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.03em;
+    color: var(--route);
+    background: var(--route-soft);
+    padding:3px 8px;
+    border-radius:6px;
+  }
+  .lot-bottom{ display:flex; justify-content:flex-end; }
+
+  /* live band */
+  .live{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    background: var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .live-info{ display:flex; align-items:center; gap:10px; }
+  .dot{
+    position:relative;
+    width:9px; height:9px;
+    border-radius:50%;
+    background: var(--route);
+    flex:none;
+  }
+  .dot::after{
+    content:"";
+    position:absolute; inset:-6px;
+    border-radius:50%;
+    border:2px solid var(--route);
+    opacity:.5;
+    animation: pulse 2.2s ease-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce){ .dot::after{ animation:none; } }
+  @keyframes pulse{
+    0%{ transform:scale(.6); opacity:.6; }
+    100%{ transform:scale(1.8); opacity:0; }
+  }
+  .live-text{ display:flex; flex-direction:column; gap:1px; }
+  .live-text .t1{ font-size:13.5px; font-weight:700; }
+  .live-text .t2{ font-size:12px; color:var(--muted); }
+
+  /* footer */
+  .foot{
+    text-align:center;
+    font-size:13.5px;
+    color: var(--muted);
+    padding-top:6px;
+  }
+
+  @media (max-width:420px){
+    h1{ font-size:19px; }
+    .lot-top{ flex-direction:column; }
+    .walk{ align-self:flex-start; }
+  }
+</style>
+
+<div class="board">
+  <div class="sheet">
+
+    <div class="head">
+      <div class="head-id">
+        <span class="eyebrow">강의 안내 · 주차</span>
+        <h1>학문당 시스템학원</h1>
+      </div>
+      <span class="date-chip">07.24 (금) 강의</span>
+    </div>
+
+    <div class="alert">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <p>내일 강의에 와주셔서 감사합니다. <strong>학원 주차타워는 자리가 한정되어 혼잡이 예상</strong>되니, 아래 주변 주차장을 함께 이용해 주세요.</p>
+    </div>
+
+    <div>
+      <div class="section-label">강의 장소<span class="rule"></span></div>
+      <div class="card loc" style="margin-top:8px;">
+        <div class="loc-top">
+          <div class="pin">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div>
+            <p class="loc-name">학문당 시스템학원</p>
+            <p class="loc-addr">대구 수성구 달구벌대로 2506 (수성구청역 앞)</p>
+          </div>
+        </div>
+        <a class="btn" href="https://map.kakao.com/?q=대구%20수성구%20달구벌대로%202506" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          카카오맵에서 보기
+        </a>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">주변 주차장 3곳<span class="rule"></span></div>
+      <div class="grid" style="margin-top:8px;">
+
+        <div class="card lot">
+          <div class="lot-top">
+            <div class="lot-name-row">
+              <span class="lot-num">1</span>
+              <p class="lot-name">범어공영주차장</p>
+            </div>
+            <span class="walk">도보 4~6분</span>
+          </div>
+          <p class="lot-desc">공영 · 유료</p>
+          <div class="lot-bottom">
+            <a class="btn ghost" href="https://map.kakao.com/?q=범어공영주차장" target="_blank" rel="noopener">지도 보기</a>
+          </div>
+        </div>
+
+        <div class="card lot">
+          <div class="lot-top">
+            <div class="lot-name-row">
+              <span class="lot-num">2</span>
+              <p class="lot-name">두산위브더제니스 상가주차장</p>
+            </div>
+            <span class="walk">도보 7~9분</span>
+          </div>
+          <span class="badge">자리 넉넉 · 단체 추천</span>
+          <div class="lot-bottom">
+            <a class="btn ghost" href="https://map.kakao.com/?q=수성두산위브더제니스" target="_blank" rel="noopener">지도 보기</a>
+          </div>
+        </div>
+
+        <div class="card lot recommended">
+          <div class="lot-top">
+            <div class="lot-name-row">
+              <span class="lot-num">3</span>
+              <p class="lot-name">수성구청 공영주차장</p>
+            </div>
+            <span class="walk">도보 1~3분</span>
+          </div>
+          <span class="badge">가장 가까움</span>
+          <div class="lot-bottom">
+            <a class="btn ghost" href="https://map.kakao.com/?q=대구수성구청" target="_blank" rel="noopener">지도 보기</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <a class="live" href="https://parking.suseong.kr/dashboard/index" target="_blank" rel="noopener" style="text-decoration:none; color:inherit;">
+      <div class="live-info">
+        <span class="dot"></span>
+        <div class="live-text">
+          <span class="t1">실시간 빈자리 확인</span>
+          <span class="t2">수성구 공영주차장 대시보드</span>
+        </div>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </a>
+
+    <p class="foot">여유 있게 도착하시길 바랍니다 🙏</p>
+
+  </div>
+</div>
