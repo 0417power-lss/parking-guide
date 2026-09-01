@@ -237,6 +237,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   <div class="stage">
     <div class="toolbar">
       <button class="tool on" id="tErase" title="지우개 (E) — 남은 손글씨를 문질러 지웁니다">🧽</button>
+      <button class="tool" id="tSmart" title="스마트 지우개 (S) — 클릭한 획 하나를 통째로 지웁니다">🎯</button>
       <button class="tool" id="tRestore" title="복구 브러시 (R) — 지워진 부분을 되살립니다">↺</button>
       <button class="tool" id="tRect" title="사각형 지우기 (T) — 넓은 영역을 한 번에">▢</button>
       <button class="tool" id="tPan" title="이동 (V) — 화면 이동 / 스페이스바">✋</button>
@@ -265,9 +266,11 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   <aside class="panel">
     <h3>빠른 설정</h3>
     <div class="presets" id="presets">
-      <button class="preset on" data-preset="standard">표준</button>
+      <button class="preset on" data-preset="standard">표준(컬러 사진)</button>
+      <button class="preset" data-preset="bw">흑백 스캔 ★</button>
       <button class="preset" data-preset="red">빨간펜 채점</button>
       <button class="preset" data-preset="pencil">연필 풀이 많음</button>
+      <button class="preset" data-preset="strong">손글씨 강하게</button>
       <button class="preset" data-preset="soft">약하게(원본 보존)</button>
     </div>
     <div class="stack" style="margin-top:8px">
@@ -295,6 +298,18 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
       <input type="range" id="sDark" min="0" max="100" value="45">
       <div class="desc">남은 문제 글자를 또렷하게 만듭니다.</div>
     </div>
+    <h3>흑백 스캔 — 검은 채점·손글씨 지우기</h3>
+    <div class="ctrl">
+      <div class="row"><b>굵은 손글씨 지우기</b><span id="vThick">0</span></div>
+      <input type="range" id="sThick" min="0" max="100" value="0">
+      <div class="desc">인쇄 글자보다 <b>획이 굵은</b> 볼펜·채점펜 자국을 지웁니다. 글자 위에 겹쳐 그은 자국도 끊어 냅니다. 0이면 끔.</div>
+    </div>
+    <div class="ctrl">
+      <div class="row"><b>큰 표시(○ × 밑줄) 지우기</b><span id="vBig">0</span></div>
+      <input type="range" id="sBig" min="0" max="100" value="0">
+      <div class="desc">인쇄 글자보다 <b>훨씬 크고 성근</b> 채점 동그라미·가위표·밑줄·낙서를 지웁니다. 0이면 끔.</div>
+    </div>
+    <label class="chk"><input type="checkbox" id="cProtect" checked> 문제 틀·표·괘선 보호(권장)</label>
     <label class="chk"><input type="checkbox" id="cSpeck" checked> 작은 얼룩·점 자동 제거</label>
     <label class="chk"><input type="checkbox" id="cBin"> 완전 흑백으로(인쇄용 또렷하게)</label>
 
@@ -313,8 +328,13 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     </div>
 
     <div class="note">
-      · 검은 볼펜으로 쓴 풀이는 인쇄 글자와 색이 같아 자동으로는 구분되지 않습니다. <b>지우개 도구</b>로 문질러 지우세요.<br>
-      · 채점 표시가 문제 글자 위에 겹친 곳은 글자가 함께 흐려질 수 있습니다. <b>복구 브러시</b>로 되살릴 수 있습니다.<br>
+      <b>흑백 스캔 사용법</b><br>
+      1. <b>흑백 스캔 ★</b> 프리셋으로 시작하세요.<br>
+      2. 채점·필기가 남으면 <b>굵은 손글씨</b>와 <b>큰 표시</b> 값을 조금씩 올리고, 문제 글자가 깨지기 시작하면 한 칸 내립니다.<br>
+      3. 그래도 남은 것은 <b>🎯 스마트 지우개</b>로 클릭 — 획 하나가 통째로 사라집니다. 넓은 낙서는 <b>▢ 사각형 지우기</b>.<br>
+      4. 문제 글자가 지워졌으면 <b>↺ 복구 브러시</b>로 되살립니다.<br>
+      · 흑백 스캔은 채점 색이 남지 않으므로 <b>획 굵기·크기</b>로만 구분합니다. 인쇄 글자와 굵기·크기가 비슷한 필기는 자동으로 가려낼 수 없어 손으로 지워야 합니다.<br>
+      · 스캔은 <b>300dpi 이상, 명암 대비를 낮게</b> 잡으면 구분이 잘 됩니다.<br>
       · 모든 처리는 이 브라우저 안에서만 실행되며 이미지가 외부로 전송되지 않습니다.
     </div>
   </aside>
@@ -327,7 +347,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
-const MAXDIM=2400, MAXPAGES=30;
+const MAXDIM=2600, MAXPAGES=30;
 const dpr=Math.min(window.devicePixelRatio||1,2);
 
 /* ---------------- 공통 UI ---------------- */
@@ -348,12 +368,14 @@ let brushSize=34;
 let showOriginal=false;
 const view={scale:1,ox:0,oy:0};
 
-const DEFAULTS={color:80,faint:55,bg:85,dark:45,speck:true,bin:false};
+const DEFAULTS={color:80,faint:55,bg:85,dark:45,thick:0,big:0,protect:true,speck:true,bin:false};
 const PRESETS={
-  standard:{color:80,faint:55,bg:85,dark:45,speck:true,bin:false},
-  red:     {color:100,faint:45,bg:88,dark:52,speck:true,bin:false},
-  pencil:  {color:92,faint:78,bg:90,dark:58,speck:true,bin:false},
-  soft:    {color:55,faint:25,bg:60,dark:25,speck:false,bin:false}
+  standard:{color:80,faint:55,bg:85,dark:45,thick:0, big:0, protect:true,speck:true,bin:false},
+  bw:      {color:35,faint:50,bg:88,dark:45,thick:55,big:50,protect:true,speck:true,bin:false},
+  red:     {color:100,faint:45,bg:88,dark:52,thick:0, big:0, protect:true,speck:true,bin:false},
+  pencil:  {color:92,faint:78,bg:90,dark:58,thick:0, big:0, protect:true,speck:true,bin:false},
+  strong:  {color:80,faint:58,bg:88,dark:50,thick:80,big:80,protect:true,speck:true,bin:false},
+  soft:    {color:55,faint:25,bg:60,dark:25,thick:0, big:0, protect:true,speck:false,bin:false}
 };
 const page=()=>pages[cur];
 
@@ -520,6 +542,7 @@ function processPage(p){
     }
   }
 
+  if(o.thick>0||o.big>0) removeHandwriting(out,w,h,o);
   if(o.speck) despeckle(out,w,h);
   if(o.bin){ for(let i=0;i<n;i++) out[i]=out[i]<150?0:255; }
 
@@ -527,6 +550,231 @@ function processPage(p){
   for(let i=0,j=0;i<n;i++,j+=4){ const v=out[i]; od[j]=od[j+1]=od[j+2]=v; od[j+3]=255; }
   p.pctx.putImageData(id,0,0);
   rebuildWork(p);
+}
+
+/* ===================================================================
+   흑백 스캔용 손글씨·채점 제거 엔진
+   색 정보가 없는 스캔본에서는 "획 굵기"와 "모양·크기"로 필기를 가려낸다.
+   - 인쇄 글자: 획 굵기가 일정하고 가늘며, 글자 크기가 고르다
+   - 채점/필기: 획이 굵거나(볼펜·채점펜), 훨씬 크고 성글다(○ × ✓ 밑줄 낙서)
+   - 인쇄 괘선·문제 틀·표: 완벽히 곧고 얇다 → 보호
+   =================================================================== */
+const INK_TH=150;   // 이 값보다 어두우면 잉크로 본다
+
+/* 체임퍼 거리 변환 (3-4 근사, 반환 단위: 1px = 3) */
+function distTransform(seed,w,h){
+  const n=w*h, INF=1<<28;
+  const d=new Int32Array(n);
+  for(let i=0;i<n;i++) d[i]=seed[i]?0:INF;
+  for(let y=0;y<h;y++){
+    const row=y*w, up=row-w;
+    for(let x=0;x<w;x++){
+      const i=row+x; let v=d[i]; if(v===0)continue;
+      if(x>0){ const t=d[i-1]+3; if(t<v)v=t; }
+      if(y>0){
+        const t=d[up+x]+3; if(t<v)v=t;
+        if(x>0){ const t2=d[up+x-1]+4; if(t2<v)v=t2; }
+        if(x<w-1){ const t3=d[up+x+1]+4; if(t3<v)v=t3; }
+      }
+      d[i]=v;
+    }
+  }
+  for(let y=h-1;y>=0;y--){
+    const row=y*w, dn=row+w;
+    for(let x=w-1;x>=0;x--){
+      const i=row+x; let v=d[i]; if(v===0)continue;
+      if(x<w-1){ const t=d[i+1]+3; if(t<v)v=t; }
+      if(y<h-1){
+        const t=d[dn+x]+3; if(t<v)v=t;
+        if(x>0){ const t2=d[dn+x-1]+4; if(t2<v)v=t2; }
+        if(x<w-1){ const t3=d[dn+x+1]+4; if(t3<v)v=t3; }
+      }
+      d[i]=v;
+    }
+  }
+  return d;
+}
+
+/* 연결 요소 라벨링 + 요소별 통계 */
+function labelComponents(ink,w,h,dt){
+  const n=w*h;
+  const labels=new Int32Array(n).fill(-1);
+  const comps=[];
+  let stack=new Int32Array(1<<16);
+  for(let s=0;s<n;s++){
+    if(!ink[s]||labels[s]>=0)continue;
+    const id=comps.length;
+    let sp=0; stack[sp++]=s; labels[s]=id;
+    let x0=s%w, x1=x0, y0=(s-x0)/w, y1=y0, area=0, maxdt=0;
+    while(sp>0){
+      const q=stack[--sp]; area++;
+      const x=q%w, y=(q-x)/w;
+      if(x<x0)x0=x; if(x>x1)x1=x;
+      if(y<y0)y0=y; if(y>y1)y1=y;
+      if(dt[q]>maxdt)maxdt=dt[q];
+      for(let dy=-1;dy<=1;dy++){
+        const ny=y+dy; if(ny<0||ny>=h)continue;
+        const base=ny*w;
+        for(let dx=-1;dx<=1;dx++){
+          const nx=x+dx; if(nx<0||nx>=w)continue;
+          const t=base+nx;
+          if(!ink[t]||labels[t]>=0)continue;
+          labels[t]=id;
+          if(sp>=stack.length){ const ns=new Int32Array(stack.length*2); ns.set(stack); stack=ns; }
+          stack[sp++]=t;
+        }
+      }
+    }
+    comps.push({x0,y0,x1,y1,w:x1-x0+1,h:y1-y0+1,area,maxdt,inner:0,kill:false});
+  }
+  // 테두리 상자 판별용: 안쪽(가장자리 2px 제외) 잉크량
+  for(let y=0;y<h;y++){
+    const row=y*w;
+    for(let x=0;x<w;x++){
+      const L=labels[row+x]; if(L<0)continue;
+      const c=comps[L];
+      if(x>c.x0+2&&x<c.x1-2&&y>c.y0+2&&y<c.y1-2) c.inner++;
+    }
+  }
+  return {labels,comps};
+}
+
+function medianOf(arr){
+  if(!arr.length)return 0;
+  arr.sort((a,b)=>a-b);
+  return arr[arr.length>>1];
+}
+
+function removeHandwriting(out,w,h,o){
+  const n=w*h;
+  const ink=new Uint8Array(n);
+  let inkCount=0;
+  for(let i=0;i<n;i++){ if(out[i]<INK_TH){ ink[i]=1; inkCount++; } }
+  if(inkCount<50)return;
+
+  // 잉크 픽셀의 배경까지 거리 = 획 반지름
+  const bgSeed=new Uint8Array(n);
+  for(let i=0;i<n;i++) bgSeed[i]=ink[i]?0:1;
+  const dt=distTransform(bgSeed,w,h);
+
+  const {labels,comps}=labelComponents(ink,w,h,dt);
+  if(!comps.length)return;
+
+  // 인쇄 글자의 기준 크기·획 굵기 추정 (개수가 가장 많은 쪽이 인쇄 글자)
+  const heights=[], areas=[];
+  for(const c of comps) if(c.area>=6&&c.h>=4){ heights.push(c.h); areas.push(c.area); }
+  const glyphH=Math.max(6,medianOf(heights)||14);
+  const medArea=Math.max(8,medianOf(areas)||40);
+  // 인쇄 글자의 획 반지름 r0.
+  // 중앙값은 값이 뚝뚝 끊겨 스캔이 조금만 달라져도 결과가 크게 튄다.
+  // 글자 크기 덩어리의 거리변환 평균으로 연속적으로 추정한다.
+  //   폭 w 획의 거리변환 평균 ≈ w/4 + 0.5  →  반지름 ≈ 2*(평균-0.5)
+  const glyphFlag=new Uint8Array(comps.length);
+  for(let k=0;k<comps.length;k++){
+    const c=comps[k];
+    glyphFlag[k]=(c.area>=8&&c.h>=glyphH*0.5&&c.h<=glyphH*1.8)?1:0;
+  }
+  let dtSum=0, dtCnt=0;
+  for(let i=0;i<n;i++){
+    if(!ink[i])continue;
+    const L=labels[i];
+    if(L<0||!glyphFlag[L])continue;
+    dtSum+=dt[i]; dtCnt++;
+  }
+  const meanR=dtCnt?(dtSum/dtCnt)/3:1.2;
+  const r0=Math.max(0.8,Math.min(6,2*(meanR-0.5)));
+
+  const thickK=o.thick/100, bigK=o.big/100, protect=o.protect!==false;
+
+  /* (1) 굵은 획 제거 — 인쇄 글자보다 두꺼운 필기를 픽셀 단위로 도려낸다.
+     인쇄 글자와 겹쳐 그어진 볼펜 자국도 여기서 끊어진다. */
+  if(thickK>0){
+    // 인쇄 글자 한 자 크기를 넘는 덩어리만 굵은 획 후보로 본다.
+    // 굵은 인쇄 제목은 글자 크기라 보호되고, 채점 표시·낙서·글자를 가로지른
+    // 필기는 큰 덩어리로 이어지므로 그대로 걸린다.
+    const bigComp=new Uint8Array(comps.length);
+    for(let k=0;k<comps.length;k++){
+      const c=comps[k];
+      bigComp[k]=(c.h>glyphH*1.8||c.w>glyphH*4||c.area>medArea*8)?1:0;
+    }
+    const r=Math.max(1.6, r0*(2.9-1.35*thickK));
+    const core=new Uint8Array(n);
+    let any=false;
+    const lim=r*3;
+    for(let i=0;i<n;i++){
+      if(!ink[i]||dt[i]<lim)continue;
+      const L=labels[i];
+      if(L<0||!bigComp[L])continue;
+      core[i]=1; any=true;
+    }
+    if(any){
+      const d2=distTransform(core,w,h);       // 굵은 획 심(core)까지의 거리
+      const grow=(r+1.2)*3;
+      // 잉크뿐 아니라 획 둘레의 연한 잔상(안티에일리어싱)까지 함께 지운다
+      for(let i=0;i<n;i++) if(d2[i]<=grow&&out[i]<242){ out[i]=255; ink[i]=0; }
+    }
+  }
+
+  /* (2) 크고 성근 표시 제거 — 채점 ○ × ✓, 밑줄, 큼직한 낙서 */
+  if(bigK>0){
+    // 굵은 획을 걷어낸 뒤 다시 덩어리를 나눈다. 그래야 낙서와 맞닿았던
+    // 인쇄 그래프·표가 필기와 한 덩어리로 묶여 통째로 지워지지 않는다.
+    let labels2=labels, comps2=comps;
+    if(thickK>0){
+      const seed2=new Uint8Array(n);
+      for(let i=0;i<n;i++) seed2[i]=ink[i]?0:1;
+      const dtB=distTransform(seed2,w,h);
+      const re=labelComponents(ink,w,h,dtB);
+      labels2=re.labels; comps2=re.comps;
+    }
+    const A=3.6-1.8*bigK;                 // 인쇄 글자 높이의 몇 배부터 지울지
+    const hugeW=w*0.45, hugeH=h*0.25;
+    const ruleThin=Math.max(4,r0*3.2);
+    for(const c of comps2){
+      if(c.h<glyphH*0.8&&c.w<glyphH*0.8)continue;
+      if(protect){
+        if(c.maxdt/3<r0*1.25)continue;                                      // 인쇄된 그래프·도형(가는 획)
+        if(c.w>hugeW&&c.h>hugeH)continue;                                   // 페이지 틀·표 전체
+        if((c.h<=ruleThin&&c.w>glyphH*6)||(c.w<=ruleThin&&c.h>glyphH*6))continue;  // 인쇄 괘선
+        if(c.w>glyphH*4&&c.h>glyphH*4&&c.inner<c.area*0.12)continue;        // 테두리 상자
+      }
+      const density=c.area/(c.w*c.h);
+      const sparse=density<0.42;
+      const tall=c.h>glyphH*A;
+      const longLine=c.w>glyphH*A*2.4&&c.h>glyphH*0.75;
+      if((tall||longLine)&&sparse) c.kill=true;
+    }
+    let killed=false;
+    for(const c of comps2) if(c.kill){ killed=true; break; }
+    if(killed){
+      const km=new Uint8Array(n);
+      for(let i=0;i<n;i++){
+        const L=labels2[i];
+        if(L>=0&&comps2[L].kill) km[i]=1;
+      }
+      // 2px 팽창해 연한 잔상까지 포함
+      let cur=km, tmp=new Uint8Array(n);
+      for(let pass=0;pass<2;pass++){
+        tmp.fill(0);
+        for(let y=0;y<h;y++){
+          const row=y*w;
+          for(let x=0;x<w;x++){
+            if(!cur[row+x])continue;
+            for(let dy=-1;dy<=1;dy++){
+              const ny=y+dy; if(ny<0||ny>=h)continue;
+              const base=ny*w;
+              for(let dx=-1;dx<=1;dx++){
+                const nx=x+dx; if(nx<0||nx>=w)continue;
+                tmp[base+nx]=1;
+              }
+            }
+          }
+        }
+        const t=cur; cur=tmp; tmp=t;
+      }
+      for(let i=0;i<n;i++) if(cur[i]&&out[i]<242){ out[i]=255; ink[i]=0; }
+    }
+  }
 }
 
 /* 아주 작은 점·얼룩 제거 (연결 요소 크기 기준) */
@@ -563,6 +811,7 @@ function despeckle(out,w,h){
 }
 
 function rebuildWork(p){
+  p._smart=null; p._seen=null;
   p.wctx.setTransform(1,0,0,1,0,0);
   p.wctx.clearRect(0,0,p.w,p.h);
   p.wctx.drawImage(p.proc,0,0);
@@ -759,6 +1008,78 @@ function eraseRect(p,x0,y0,x1,y1){
   p.maskDirty=true;
 }
 
+/* 스마트 지우개: 클릭한 지점의 획(연결된 잉크 덩어리) 하나를 통째로 지운다 */
+function smartErase(p,fx,fy){
+  const w=p.w,h=p.h,n=w*h;
+  const x=Math.round(fx), y=Math.round(fy);
+  if(x<0||y<0||x>=w||y>=h)return false;
+  if(!p._smart) p._smart=p.wctx.getImageData(0,0,w,h);
+  if(!p._seen)  p._seen=new Uint8Array(n);
+  const d=p._smart.data, seen=p._seen;
+
+  // 클릭 지점 주변에서 가장 가까운 잉크 픽셀 찾기
+  // 화면 배율을 반영한 탐색 반경 — 축소해서 볼 때도 근처 획을 잘 집는다
+  const R=Math.max(3,Math.round((brushSize/4)/Math.max(0.08,view.scale)));
+  let start=-1,best=Infinity;
+  for(let yy=Math.max(0,y-R);yy<=Math.min(h-1,y+R);yy++){
+    for(let xx=Math.max(0,x-R);xx<=Math.min(w-1,x+R);xx++){
+      const i=yy*w+xx;
+      if(d[i*4]>=INK_TH||seen[i])continue;
+      const dd=(xx-x)*(xx-x)+(yy-y)*(yy-y);
+      if(dd<best){ best=dd; start=i; }
+    }
+  }
+  if(start<0)return false;
+
+  const cap=Math.round(n*0.12);
+  const pix=[];
+  let stack=new Int32Array(1<<15), sp=0;
+  stack[sp++]=start; seen[start]=1;
+  let x0=w,y0=h,x1=0,y1=0, over=false;
+  while(sp>0){
+    const q=stack[--sp];
+    pix.push(q);
+    if(pix.length>cap){ over=true; break; }
+    const qx=q%w, qy=(q-qx)/w;
+    if(qx<x0)x0=qx; if(qx>x1)x1=qx;
+    if(qy<y0)y0=qy; if(qy>y1)y1=qy;
+    for(let dy=-1;dy<=1;dy++){
+      const ny=qy+dy; if(ny<0||ny>=h)continue;
+      const base=ny*w;
+      for(let dx=-1;dx<=1;dx++){
+        const nx=qx+dx; if(nx<0||nx>=w)continue;
+        const t=base+nx;
+        if(seen[t]||d[t*4]>=INK_TH)continue;
+        seen[t]=1;
+        if(sp>=stack.length){ const ns=new Int32Array(stack.length*2); ns.set(stack); stack=ns; }
+        stack[sp++]=t;
+      }
+    }
+  }
+  if(over){ toast('연결된 영역이 너무 큽니다. 지우개나 사각형 지우기를 사용하세요.'); return false; }
+
+  const m=p.mask;
+  for(let k=0;k<pix.length;k++){
+    const q=pix[k], j=q*4;
+    d[j]=d[j+1]=d[j+2]=255;
+    m[q]=1;
+  }
+  p.maskDirty=true;
+
+  const bw=x1-x0+1, bh=y1-y0+1;
+  const sub=p.wctx.createImageData(bw,bh);
+  const sd=sub.data;
+  for(let yy=0;yy<bh;yy++){
+    for(let xx=0;xx<bw;xx++){
+      const si=((y0+yy)*w+(x0+xx))*4, di=(yy*bw+xx)*4;
+      sd[di]=d[si]; sd[di+1]=d[si+1]; sd[di+2]=d[si+2]; sd[di+3]=255;
+    }
+  }
+  p.wctx.setTransform(1,0,0,1,0,0);
+  p.wctx.putImageData(sub,x0,y0);
+  return true;
+}
+
 let painting=false, panning=false, last=null, panStart=null, spaceDown=false;
 const pointers=new Map();
 let pinch=null;
@@ -792,6 +1113,7 @@ wrap.addEventListener('pointerdown',e=>{
   cursor=q;
   pushUndo(p);
   if(tool==='rect'){ rect={x0:q.x,y0:q.y,x1:q.x,y1:q.y}; painting=true; requestRender(); return; }
+  if(tool==='smart'){ painting=true; last=q; smartErase(p,q.x,q.y); requestRender(); return; }
   painting=true; last=q;
   dab(p,q.x,q.y,brushSize/2,tool==='restore'?'restore':'erase');
   requestRender();
@@ -824,6 +1146,12 @@ wrap.addEventListener('pointermove',e=>{
   }
   cursor=q;
   if(tool==='rect'){ rect.x1=q.x; rect.y1=q.y; requestRender(); return; }
+  if(tool==='smart'){
+    const dx=q.x-last.x, dy=q.y-last.y, dist=Math.hypot(dx,dy);
+    const steps=Math.max(1,Math.ceil(dist/6));
+    for(let i=1;i<=steps;i++) smartErase(p,last.x+dx*i/steps,last.y+dy*i/steps);
+    last=q; requestRender(); return;
+  }
   stroke(p,last.x,last.y,q.x,q.y,brushSize/2,tool==='restore'?'restore':'erase');
   last=q; requestRender();
 });
@@ -837,6 +1165,7 @@ function endStroke(e){
   painting=false;
   if(p){
     if(tool==='rect'&&rect){ eraseRect(p,rect.x0,rect.y0,rect.x1,rect.y1); rect=null; }
+    p._smart=null; p._seen=null;
     updateThumb(p); renderStrip();
   }
   requestRender();
@@ -885,7 +1214,9 @@ const sliders=[
   ['#sColor','#vColor','color'],
   ['#sFaint','#vFaint','faint'],
   ['#sBg','#vBg','bg'],
-  ['#sDark','#vDark','dark']
+  ['#sDark','#vDark','dark'],
+  ['#sThick','#vThick','thick'],
+  ['#sBig','#vBig','big']
 ];
 let reT=null;
 function scheduleReprocess(){ clearTimeout(reT); reT=setTimeout(reprocessCurrent,160); }
@@ -903,6 +1234,7 @@ sliders.forEach(([sSel,vSel,key])=>{
 });
 $('#cSpeck').addEventListener('change',e=>{ const p=page(); if(!p)return; p.opts.speck=e.target.checked; scheduleReprocess(); });
 $('#cBin').addEventListener('change',e=>{ const p=page(); if(!p)return; p.opts.bin=e.target.checked; scheduleReprocess(); });
+$('#cProtect').addEventListener('change',e=>{ const p=page(); if(!p)return; p.opts.protect=e.target.checked; scheduleReprocess(); });
 
 function markPreset(name){
   document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('on',b.dataset.preset===name));
@@ -913,6 +1245,7 @@ function syncPanel(){
     const s=$(sSel); s.value=p.opts[key]; $(vSel).textContent=p.opts[key]; paintSlider(s);
   });
   $('#cSpeck').checked=p.opts.speck; $('#cBin').checked=p.opts.bin;
+  $('#cProtect').checked=p.opts.protect!==false;
   markPreset(p.preset);
   $('#pageInfo').textContent=(cur+1)+' / '+pages.length+' · '+p.name+' · '+p.w+'×'+p.h;
 }
@@ -941,12 +1274,16 @@ $('#btnAuto').onclick=()=>{
     if(luma>=95&&luma<200)mid++;
   }
   const satF=satC/tot, midF=mid/tot;
-  p.opts.color = satF>0.004?100 : satF>0.0008?88 : 62;
+  const grayScan = satF<0.0004;                     // 색이 사실상 없는 흑백 스캔
+  p.opts.color = satF>0.004?100 : satF>0.0008?88 : (grayScan?35:62);
   p.opts.faint = midF>0.22?76 : midF>0.12?62 : 48;
-  p.opts.bg=88; p.opts.dark=48; p.opts.speck=true;
+  p.opts.bg=88; p.opts.dark=48; p.opts.speck=true; p.opts.protect=true;
+  if(grayScan){ p.opts.thick=55; p.opts.big=50; }   // 색으로 못 가리므로 획 굵기·크기로
   p.preset=null;
   syncPanel(); markPreset(null); reprocessCurrent();
-  toast('색깔펜 '+(satF>0.0008?'많음':'적음')+' · 흐린 자국 '+(midF>0.12?'많음':'보통')+' → 자동 조정했습니다.');
+  toast(grayScan
+    ? '흑백 스캔으로 판단 → 획 굵기·크기 기준으로 채점·손글씨를 지웁니다.'
+    : '색깔펜 '+(satF>0.0008?'많음':'적음')+' · 흐린 자국 '+(midF>0.12?'많음':'보통')+' → 자동 조정했습니다.');
 };
 
 $('#btnApplyAll').onclick=async ()=>{
@@ -969,7 +1306,7 @@ $('#btnReset').onclick=()=>{
 
 /* ---------------- 도구 버튼 ---------------- */
 let hintT=null;
-const toolBtns={erase:'#tErase',restore:'#tRestore',rect:'#tRect',pan:'#tPan'};
+const toolBtns={erase:'#tErase',smart:'#tSmart',restore:'#tRestore',rect:'#tRect',pan:'#tPan'};
 function setTool(t){
   tool=t;
   Object.entries(toolBtns).forEach(([k,sel])=>$(sel).classList.toggle('on',k===t));
@@ -977,6 +1314,7 @@ function setTool(t){
   const zoomTip=touch?'두 손가락으로 확대·이동':'휠 확대/축소 · 스페이스바 이동';
   const hints={
     erase:'드래그해서 손글씨를 지우세요 · '+zoomTip,
+    smart:'지우고 싶은 획을 클릭하면 그 획 하나가 통째로 지워집니다',
     restore:'지워진 부분 위를 문지르면 원래 결과가 되살아납니다',
     rect:'드래그해서 사각형 영역을 한 번에 지웁니다',
     pan:'드래그해서 화면을 이동합니다'
@@ -1090,6 +1428,7 @@ document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&k==='s'){ e.preventDefault(); savePng(); return; }
   if(e.ctrlKey||e.metaKey)return;
   if(k==='e')setTool('erase');
+  else if(k==='s')setTool('smart');
   else if(k==='r')setTool('restore');
   else if(k==='t')setTool('rect');
   else if(k==='v')setTool('pan');
@@ -1106,6 +1445,9 @@ window.addEventListener('resize',()=>{ clearTimeout(rsT); rsT=setTimeout(()=>{ i
 
 sliders.forEach(([s])=>paintSlider($(s)));
 setTool('erase');
+
+// 회귀 테스트용 훅 (?debug=1 일 때만 노출)
+if(/[?&]debug=1/.test(location.search)) window.__examCleaner={pages,page,processPage};
 })();
 </script>
 </body>
